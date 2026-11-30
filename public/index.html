@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart QR Hotel - Menu</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>🍽️ Smart QR Hotel</h1>
+        <p>Delicious Food, Happy Moments!</p>
+    </header>
+
+    <main>
+        <h2>Our Food Menu</h2>
+
+        <div class="menu-container">
+
+            <div class="food-card">
+                <h3>🍕 Pizza</h3>
+                <p>Price: ₹199</p>
+                <button onclick="addToCart('Pizza', 199)">
+                    Add to Cart
+                </button>
+            </div>
+
+            <div class="food-card">
+                <h3>🥘 Veg Biryani</h3>
+                <p>Price: ₹120</p>
+                <button onclick="addToCart('Veg Biryani', 120)">
+                    Add to Cart
+                </button>
+            </div>
+
+            <div class="food-card">
+                <h3>☕ Coffee</h3>
+                <p>Price: ₹30</p>
+                <button onclick="addToCart('Coffee', 30)">
+                    Add to Cart
+                </button>
+            </div>
+
+            <div class="food-card">
+                <h3>🍔 Burger</h3>
+                <p>Price: ₹90</p>
+                <button onclick="addToCart('Burger', 90)">
+                    Add to Cart
+                </button>
+            </div>
+
+            <div class="food-card">
+                <h3>🍜 Noodles</h3>
+                <p>Price: ₹100</p>
+                <button onclick="addToCart('Noodles', 100)">
+                    Add to Cart
+                </button>
+            </div>
+
+            <div class="food-card">
+                <h3>🥪 Sandwich</h3>
+                <p>Price: ₹79</p>
+                <button onclick="addToCart('Sandwich', 79)">
+                    Add to Cart
+                </button>
+            </div>
+
+        </div>
+
+        <h2>🛒 Your Cart</h2>
+
+        <div id="cart">
+            Your cart is empty.
+        </div>
+
+        <button onclick="placeOrder()">
+            Place Order
+        </button>
+
+    </main>
+
+    <script src="js/script.js"></script>
+
+</body>
+</html>
