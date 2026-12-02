@@ -5,7 +5,8 @@ require("dotenv").config();
 const { initializeApp, cert } = require("firebase-admin/app");
 const { getFirestore } = require("firebase-admin/firestore");
 
-const serviceAccount = require("./firebase-service-account.json");
+const serviceAccountPath = process.env.FIREBASE_SERVICE_ACCOUNT_PATH || path.join(__dirname, "firebase-service-account.json");
+const serviceAccount = require(serviceAccountPath);
 
 initializeApp({
     credential: cert(serviceAccount)
