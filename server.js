@@ -2,15 +2,17 @@
 const express = require("express");
 const path = require("path");
 require("dotenv").config();
-const admin = require("firebase-admin");
+const { initializeApp, cert } = require("firebase-admin/app");
+const { getFirestore } = require("firebase-admin/firestore");
 
 const serviceAccount = require("./firebase-service-account.json");
 
-admin.initializeApp({
-    credential: admin.credential.cert(serviceAccount)
+initializeApp({
+    credential: cert(serviceAccount)
 });
 
-const db = admin.firestore();
+const db = getFirestore();
+
 const app = express();
 const PORT = 3000;
 
@@ -30,67 +32,154 @@ app.get("/api/health", (req, res) => {
     });
 });
 
-app.post("/api/orders", (req, res) => {
 
-  const newOrder = {
-    id: Date.now(),
-    tableNumber: req.body.tableNumber || "Not specified",
-    items: req.body.items,
-    total: req.body.total,
-    status: "Pending",
-    createdAt: new Date()
-};
+app.get("/api/orders", async (req, res) => {
+    try {
+        const snapshot = await db.collection("orders")
+            .orderBy("createdAt", "desc")
+            .get();
 
-    orders.push(newOrder);
+        const orders = snapshot.docs.map(doc => {
+            const data = doc.data();
 
-    res.json({
-        success: true,
-        message: "Order received successfully!",
-        order: newOrder
-    });
+            return {
+                ...data,
+                id: data.id || doc.id,
+                items: Array.isArray(data.items)
+                    ? data.items.map(item => ({
+                        ...item,
+                        quantity: item.quantity ?? data.quantity ?? 1,
+                        price: item.price ?? data.price ?? 0
+                    }))
+                    : []
+            };
+        });
+
+        res.json({
+            success: true,
+            orders: orders
+        });
+
+    } catch (error) {
+        console.error("Firebase fetch error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Could not fetch orders from Firebase."
+        });
+    }
 });
 
-app.get("/api/orders", (req, res) => {
-    res.json({
-        success: true,
-        orders: orders
-    });
+// Save New Order in Firebase
+app.post("/api/orders", async (req, res) => {
+    try {
+        const newOrder = {
+            id: Date.now(),
+            tableNumber: req.body.tableNumber || "Not specified",
+            items: req.body.items,
+            total: req.body.total,
+            status: "Pending",
+            createdAt: new Date()
+        };
 
-});
-
-// Update Order Status
-app.patch("/api/orders/:id/status", (req, res) => {
-    const orderId = req.params.id;
-    const { status } = req.body;
-
-    const order = orders.find(
-        item => String(item.id) === orderId
+        await db.collection("orders")
+            .doc(String(newOrder.id))
+            .set(newOrder);
+            // Send WhatsApp notification
+// Send WhatsApp notification
+try {
+    const whatsappResponse = await fetch(
+        `https://graph.facebook.com/v25.0/${process.env.WHATSAPP_PHONE_NUMBER_ID}/messages`,
+        {
+            method: "POST",
+            headers: {
+                "Authorization": `Bearer ${process.env.WHATSAPP_ACCESS_TOKEN}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                messaging_product: "whatsapp",
+                to: process.env.WHATSAPP_RECIPIENT_NUMBER,
+                type: "template",
+                template: {
+                    name: "hello_world",
+                    language: {
+                        code: "en_US"
+                    }
+                }
+            })
+        }
     );
 
-    if (!order) {
-        return res.status(404).json({
+    const whatsappResult = await whatsappResponse.json();
+
+    console.log("WhatsApp API response:", whatsappResult);
+
+} catch (error) {
+    console.error("WhatsApp notification error:", error);
+}
+
+        res.json({
+            success: true,
+            message: "Order saved successfully!",
+            order: newOrder
+        });
+
+    } catch (error) {
+        console.error("Firebase order error:", error);
+        res.status(500).json({
             success: false,
-            message: "Order not found"
+            message: "Could not save order."
         });
     }
+});
+// Update Order Status in Firebase
+app.patch("/api/orders/:id/status", async (req, res) => {
+    try {
+        const orderId = req.params.id;
+        const { status } = req.body;
 
-    if (!["Accepted", "Rejected"].includes(status)) {
-        return res.status(400).json({
+        if (!["Accepted", "Rejected"].includes(status)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid order status"
+            });
+        }
+
+        const orderRef = db.collection("orders").doc(orderId);
+        const orderDoc = await orderRef.get();
+
+        if (!orderDoc.exists) {
+            return res.status(404).json({
+                success: false,
+                message: "Order not found"
+            });
+        }
+
+        await orderRef.update({ status });
+
+        res.json({
+            success: true,
+            message: "Order status updated!"
+        });
+
+    } catch (error) {
+        console.error("Status update error:", error);
+        res.status(500).json({
             success: false,
-            message: "Invalid order status"
+            message: "Could not update order status."
         });
     }
-
-    order.status = status;
-
-    res.json({
-        success: true,
-        message: "Order status updated!",
-        order: order
-    });
+});
+// Start Server
+const server = app.listen(PORT, "0.0.0.0", () => {
+    console.log("Smart QR Hotel server is running!");
+    console.log(`http://localhost:${PORT}`);
 });
 
-// Start server
-app.listen(PORT, () => {
-    console.log(`Server running at http://localhost:${PORT}`);
+server.on("close", () => {
+    console.log("SERVER CLOSED!");
+});
+
+server.on("error", (error) => {
+    console.error("SERVER ERROR:", error);
 });

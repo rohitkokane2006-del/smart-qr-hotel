@@ -16,7 +16,22 @@
 
     <main>
         <h2>📋 Customer Orders</h2>
-
+<div class="search-box">
+    <input
+        type="text"
+        id="orderSearch"
+        placeholder="Search by Order ID or Table Number..."
+        oninput="searchOrders()"
+    >
+</div>
+<div class="filter-box">
+    <select id="statusFilter" onchange="filterOrders()">
+        <option value="All">All Orders</option>
+        <option value="Pending">Pending Orders</option>
+        <option value="Accepted">Accepted Orders</option>
+        <option value="Rejected">Rejected Orders</option>
+    </select>
+</div>
         <div id="orders-container">
             <p>Loading orders...</p>
         </div>

@@ -104,7 +104,7 @@ if (result.success) {
     window.open(whatsappURL, "_blank");
 
     alert("Order Placed Successfully!\nOrder ID: " + result.order.id);
-
+monitorOrderStatus(result.order.id);
     cart = [];
     showCart();
 
@@ -117,4 +117,32 @@ if (result.success) {
         alert("Server connection failed. Please try again.");
         console.error(error);
     }
+}
+
+async function monitorOrderStatus(orderId) {
+    const statusCheck = setInterval(async () => {
+        try {
+            const response = await fetch("/api/orders");
+            const data = await response.json();
+
+            const currentOrder = data.orders.find(
+                order => String(order.id) === String(orderId)
+            );
+
+            if (!currentOrder) return;
+
+            if (currentOrder.status === "Accepted") {
+                clearInterval(statusCheck);
+                alert("Your Order Has Been Accepted! 🎉");
+            }
+
+            if (currentOrder.status === "Rejected") {
+                clearInterval(statusCheck);
+                alert("Sorry! Your Order Has Been Rejected.");
+            }
+
+        } catch (error) {
+            console.error("Status check failed:", error);
+        }
+    }, 5000);
 }

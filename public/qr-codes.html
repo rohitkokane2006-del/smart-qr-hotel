@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart QR Hotel - Table QR Codes</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #16834d;
+        }
+
+        #qr-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            max-width: 1100px;
+            margin: 30px auto;
+        }
+
+        .qr-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px #ccc;
+        }
+
+        .qr-card img {
+            width: 160px;
+            height: 160px;
+        }
+
+        button {
+            background: #16834d;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🍽️ Smart QR Hotel</h1>
+    <h2>Table QR Codes</h2>
+<button onclick="window.print()">🖨️ Print All QR Codes</button>
+    <div id="qr-container"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+    const container = document.getElementById("qr-container");
+
+    for (let table = 1; table <= 20; table++) {
+        const card = document.createElement("div");
+        card.className = "qr-card";
+
+        card.innerHTML = `
+            <h3>Table ${table}</h3>
+            <div id="qr-${table}"></div>
+        `;
+
+        container.appendChild(card);
+
+        new QRCode(document.getElementById(`qr-${table}`), {
+          text: `http://192.168.1.18:3000/index.html?table=${table}`,
+            width: 160,
+            height: 160
+        });
+    }
+</script>
+</body>
+</html>

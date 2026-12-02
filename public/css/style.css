@@ -113,3 +113,43 @@ button:hover {
 .order-card button:hover {
     opacity: 0.85;
 }
+   @media print {
+    @page {
+        size: A4;
+        margin: 10mm;
+    }
+
+    button {
+        display: none !important;
+    }
+
+    #qr-container {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 10px !important;
+        width: 100% !important;
+    }
+
+    .qr-card {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        height: auto !important;
+        min-height: 190px !important;
+        margin: 0 !important;
+        padding: 10px !important;
+        box-shadow: none !important;
+        border: 1px solid #ccc !important;
+    }
+
+    .qr-card canvas,
+    .qr-card img {
+        display: block !important;
+        visibility: visible !important;
+        width: 140px !important;
+        height: 140px !important;
+    }
+}
